@@ -4,9 +4,10 @@ import { apiRequest } from './client';
 import { postKeys } from './query-keys';
 import type { PostsPage } from './types';
 
-export function useGetPosts(username: string) {
+export function useGetPosts(username: string, enabled = true) {
   return useInfiniteQuery({
     queryKey: postKeys.list(username),
+    enabled,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ limit: '10' });
@@ -24,4 +25,3 @@ export function useGetPosts(username: string) {
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
   });
 }
-

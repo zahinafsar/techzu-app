@@ -1,5 +1,6 @@
 import { Bell, LogOut, Search } from 'lucide-react-native';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
   SafeAreaView,
@@ -25,6 +26,14 @@ type FeedScreenProps = {
   onToggleLike: (postId: string) => void;
   onComment: (postId: string, content: string) => void;
   onLogout: () => void;
+  onRefresh: () => void;
+  onLoadMore: () => void;
+  isLoading?: boolean;
+  isRefreshing?: boolean;
+  isLoadingMore?: boolean;
+  isCreatingPost?: boolean;
+  hasMore?: boolean;
+  errorMessage?: string;
 };
 
 export function FeedScreen({
@@ -38,6 +47,14 @@ export function FeedScreen({
   onToggleLike,
   onComment,
   onLogout,
+  onRefresh,
+  onLoadMore,
+  isLoading = false,
+  isRefreshing = false,
+  isLoadingMore = false,
+  isCreatingPost = false,
+  hasMore = false,
+  errorMessage,
 }: FeedScreenProps) {
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -60,14 +77,28 @@ export function FeedScreen({
           <FlatList
             ListEmptyComponent={
               <View style={styles.emptyState}>
-                <Text style={styles.emptyTitle}>No posts found</Text>
-                <Text style={styles.emptyText}>Try another username or publish the first post.</Text>
+                {isLoading ? (
+                  <ActivityIndicator color={colors.primary} size="large" />
+                ) : (
+                  <>
+                    <Text style={styles.emptyTitle}>No posts found</Text>
+                    <Text style={styles.emptyText}>
+                      Try another username or publish the first post.
+                    </Text>
+                  </>
+                )}
               </View>
+            }
+            ListFooterComponent={
+              isLoadingMore ? (
+                <ActivityIndicator color={colors.primary} style={styles.footerLoader} />
+              ) : null
             }
             ListHeaderComponent={
               <View>
                 <Composer
                   name={currentUser.name}
+                  isSubmitting={isCreatingPost}
                   onChange={onPostContentChange}
                   onSubmit={onCreatePost}
                   value={postContent}
@@ -84,11 +115,20 @@ export function FeedScreen({
                     value={usernameFilter}
                   />
                 </View>
+                {errorMessage ? (
+                  <View style={styles.errorBanner}>
+                    <Text style={styles.errorText}>{errorMessage}</Text>
+                  </View>
+                ) : null}
               </View>
             }
             data={posts}
             keyExtractor={(item) => item.id}
             keyboardShouldPersistTaps="handled"
+            onEndReached={hasMore ? onLoadMore : undefined}
+            onEndReachedThreshold={0.35}
+            onRefresh={onRefresh}
+            refreshing={isRefreshing}
             renderItem={({ item }) => (
               <PostCard onComment={onComment} onToggleLike={onToggleLike} post={item} />
             )}
@@ -184,5 +224,19 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     textAlign: 'center',
   },
+  footerLoader: {
+    paddingVertical: 24,
+  },
+  errorBanner: {
+    borderBottomColor: colors.border,
+    borderBottomWidth: 1,
+    backgroundColor: '#fff4f4',
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+  },
+  errorText: {
+    color: colors.danger,
+    fontSize: 14,
+    lineHeight: 19,
+  },
 });
-

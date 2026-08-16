@@ -1,149 +1,136 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import type { Post, UserSummary } from './src/models';
+import { ApiError } from './src/api/api-error';
+import { useCreateComment } from './src/api/use-create-comment';
+import { useCreatePost } from './src/api/use-create-post';
+import { useGetPosts } from './src/api/use-get-posts';
+import { useLogin } from './src/api/use-login';
+import { useSignup } from './src/api/use-signup';
+import { useToggleLike } from './src/api/use-toggle-like';
 import { FeedScreen } from './src/screens/feed-screen';
 import { LoginScreen } from './src/screens/login-screen';
 import { SignupScreen } from './src/screens/signup-screen';
+import { AppProviders } from './src/state/app-providers';
+import { useAuth } from './src/state/auth-context';
+import { colors } from './src/theme';
 
-const currentUser: UserSummary = {
-  id: 'user-1',
-  name: 'Zahin Afsar',
-  username: 'zahinafsar',
-};
+function getErrorMessage(error: unknown) {
+  if (error instanceof ApiError || error instanceof Error) {
+    return error.message;
+  }
 
-const initialPosts: Post[] = [
-  {
-    id: 'post-1',
-    content: 'Building a lightweight social feed with a focus on clarity and useful interactions.',
-    createdAt: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
-    author: {
-      id: 'user-2',
-      name: 'Nadia Rahman',
-      username: 'nadiarahman',
-    },
-    likedByMe: false,
-    likeCount: 12,
-    comments: [],
-  },
-  {
-    id: 'post-2',
-    content: 'Simple products are often the result of careful decisions, not fewer decisions.',
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
-    author: {
-      id: 'user-3',
-      name: 'Rafi Ahmed',
-      username: 'rafiahmed',
-    },
-    likedByMe: true,
-    likeCount: 28,
-    comments: [
-      {
-        id: 'comment-1',
-        content: 'That distinction matters a lot.',
-        createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-        author: currentUser,
-      },
-    ],
-  },
-];
+  return undefined;
+}
 
-export default function App() {
-  const [screen, setScreen] = useState<'login' | 'signup' | 'feed'>('login');
-  const [posts, setPosts] = useState(initialPosts);
+function AppContent() {
+  const { session, isRestoring, signOut } = useAuth();
+  const [authScreen, setAuthScreen] = useState<'login' | 'signup'>('login');
   const [postContent, setPostContent] = useState('');
   const [usernameFilter, setUsernameFilter] = useState('');
+  const deferredUsernameFilter = useDeferredValue(usernameFilter);
+  const login = useLogin();
+  const signup = useSignup();
+  const posts = useGetPosts(deferredUsernameFilter, Boolean(session));
+  const createPost = useCreatePost();
+  const toggleLike = useToggleLike();
+  const createComment = useCreateComment();
+  const feedPosts = posts.data?.pages.flatMap((page) => page.items) ?? [];
+  const feedError =
+    getErrorMessage(posts.error) ??
+    getErrorMessage(createPost.error) ??
+    getErrorMessage(toggleLike.error) ??
+    getErrorMessage(createComment.error);
 
-  const filteredPosts = useMemo(() => {
-    const filter = usernameFilter.trim().toLowerCase();
+  if (isRestoring) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.primary} size="large" />
+      </View>
+    );
+  }
 
-    if (!filter) {
-      return posts;
+  if (!session) {
+    if (authScreen === 'signup') {
+      return (
+        <SignupScreen
+          errorMessage={getErrorMessage(signup.error)}
+          isSubmitting={signup.isPending}
+          onShowLogin={() => {
+            signup.reset();
+            setAuthScreen('login');
+          }}
+          onSignup={(name, username, email, password) =>
+            signup.mutate({ name, username, email, password })
+          }
+        />
+      );
     }
 
-    return posts.filter((post) => post.author.username.toLowerCase().includes(filter));
-  }, [posts, usernameFilter]);
-
-  const createPost = () => {
-    const content = postContent.trim();
-
-    if (!content || content.length > 280) {
-      return;
-    }
-
-    setPosts((current) => [
-      {
-        id: `post-${Date.now()}`,
-        content,
-        createdAt: new Date().toISOString(),
-        author: currentUser,
-        likedByMe: false,
-        likeCount: 0,
-        comments: [],
-      },
-      ...current,
-    ]);
-    setPostContent('');
-  };
-
-  const toggleLike = (postId: string) => {
-    setPosts((current) =>
-      current.map((post) =>
-        post.id === postId
-          ? {
-              ...post,
-              likedByMe: !post.likedByMe,
-              likeCount: post.likeCount + (post.likedByMe ? -1 : 1),
-            }
-          : post,
-      ),
+    return (
+      <LoginScreen
+        errorMessage={getErrorMessage(login.error)}
+        isSubmitting={login.isPending}
+        onLogin={(email, password) => login.mutate({ email, password })}
+        onShowSignup={() => {
+          login.reset();
+          setAuthScreen('signup');
+        }}
+      />
     );
-  };
-
-  const createComment = (postId: string, content: string) => {
-    setPosts((current) =>
-      current.map((post) =>
-        post.id === postId
-          ? {
-              ...post,
-              comments: [
-                ...post.comments,
-                {
-                  id: `comment-${Date.now()}`,
-                  content,
-                  createdAt: new Date().toISOString(),
-                  author: currentUser,
-                },
-              ],
-            }
-          : post,
-      ),
-    );
-  };
+  }
 
   return (
-    <>
-      <StatusBar style="dark" />
-      {screen === 'login' ? (
-        <LoginScreen onLogin={() => setScreen('feed')} onShowSignup={() => setScreen('signup')} />
-      ) : null}
-      {screen === 'signup' ? (
-        <SignupScreen onShowLogin={() => setScreen('login')} onSignup={() => setScreen('feed')} />
-      ) : null}
-      {screen === 'feed' ? (
-        <FeedScreen
-          currentUser={currentUser}
-          onComment={createComment}
-          onCreatePost={createPost}
-          onLogout={() => setScreen('login')}
-          onPostContentChange={setPostContent}
-          onToggleLike={toggleLike}
-          onUsernameFilterChange={setUsernameFilter}
-          postContent={postContent}
-          posts={filteredPosts}
-          usernameFilter={usernameFilter}
-        />
-      ) : null}
-    </>
+    <FeedScreen
+      currentUser={session.user}
+      errorMessage={feedError}
+      hasMore={posts.hasNextPage}
+      isCreatingPost={createPost.isPending}
+      isLoading={posts.isLoading}
+      isLoadingMore={posts.isFetchingNextPage}
+      isRefreshing={posts.isRefetching && !posts.isFetchingNextPage}
+      onComment={(postId, content) => createComment.mutate({ postId, content })}
+      onCreatePost={() => {
+        const content = postContent.trim();
+
+        if (!content || content.length > 280) {
+          return;
+        }
+
+        createPost.mutate(content, { onSuccess: () => setPostContent('') });
+      }}
+      onLoadMore={() => {
+        if (posts.hasNextPage && !posts.isFetchingNextPage) {
+          void posts.fetchNextPage();
+        }
+      }}
+      onLogout={() => void signOut()}
+      onPostContentChange={setPostContent}
+      onRefresh={() => void posts.refetch()}
+      onToggleLike={(postId) => toggleLike.mutate(postId)}
+      onUsernameFilterChange={setUsernameFilter}
+      postContent={postContent}
+      posts={feedPosts}
+      usernameFilter={usernameFilter}
+    />
   );
 }
+
+export default function App() {
+  return (
+    <AppProviders>
+      <StatusBar style="dark" />
+      <AppContent />
+    </AppProviders>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+});

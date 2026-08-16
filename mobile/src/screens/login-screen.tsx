@@ -9,9 +9,16 @@ import { colors } from '../theme';
 type LoginScreenProps = {
   onLogin: (email: string, password: string) => void;
   onShowSignup: () => void;
+  isSubmitting?: boolean;
+  errorMessage?: string;
 };
 
-export function LoginScreen({ onLogin, onShowSignup }: LoginScreenProps) {
+export function LoginScreen({
+  onLogin,
+  onShowSignup,
+  isSubmitting = false,
+  errorMessage,
+}: LoginScreenProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -52,7 +59,10 @@ export function LoginScreen({ onLogin, onShowSignup }: LoginScreenProps) {
           secureTextEntry
           value={password}
         />
-        <Button onPress={submit}>Sign in</Button>
+        {errorMessage ? <Text style={styles.error}>{errorMessage}</Text> : null}
+        <Button isLoading={isSubmitting} onPress={submit}>
+          Sign in
+        </Button>
       </View>
       <View style={styles.switchRow}>
         <Text style={styles.switchText}>New here?</Text>
@@ -77,5 +87,9 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 15,
   },
+  error: {
+    color: colors.danger,
+    fontSize: 14,
+    lineHeight: 20,
+  },
 });
-

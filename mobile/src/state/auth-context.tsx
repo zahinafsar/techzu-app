@@ -20,15 +20,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
 
-    void readSession().then((storedSession) => {
-      if (!active) {
-        return;
-      }
+    void readSession()
+      .then((storedSession) => {
+        if (!active) {
+          return;
+        }
 
-      setAccessToken(storedSession?.token ?? null);
-      setSession(storedSession);
-      setIsRestoring(false);
-    });
+        setAccessToken(storedSession?.token ?? null);
+        setSession(storedSession);
+        setIsRestoring(false);
+      })
+      .catch(() => {
+        if (!active) {
+          return;
+        }
+
+        setAccessToken(null);
+        setSession(null);
+        setIsRestoring(false);
+      });
 
     return () => {
       active = false;
