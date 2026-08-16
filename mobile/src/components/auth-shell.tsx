@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react';
 import { MessageCircle } from 'lucide-react-native';
-import { KeyboardAvoidingView, Platform, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { colors, layout } from '../theme';
 
@@ -14,10 +22,14 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardArea}
       >
-        <View style={styles.page}>
+        <ScrollView
+          contentContainerStyle={styles.page}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.card}>
             <View style={styles.mark}>
               <MessageCircle color={colors.white} fill={colors.white} size={26} />
@@ -28,7 +40,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
             </View>
             {children}
           </View>
-        </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -43,7 +55,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   page: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -76,4 +88,3 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
 });
-
