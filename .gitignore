@@ -1,6 +1,7 @@
 node_modules
 dist
 .expo
+.prisma
 .env
 .env.local
 *.tsbuildinfo
