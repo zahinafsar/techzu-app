@@ -39,24 +39,26 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 44,
+    minHeight: 40,
     minWidth: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
+    borderRadius: 20,
+    paddingHorizontal: 2,
   },
   pressed: {
     opacity: 0.65,
   },
   iconArea: {
-    width: 32,
-    height: 32,
+    width: 30,
+    height: 30,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
   },
   count: {
-    fontSize: 13,
+    fontSize: 14,
+    fontWeight: '500',
   },
 });
-

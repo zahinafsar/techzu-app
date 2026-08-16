@@ -51,6 +51,7 @@ export function FeedScreen({
             </Pressable>
           </View>
           <LegendList
+            contentContainerStyle={styles.listContent}
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 {isLoading ? (
@@ -104,7 +105,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.contentWidth,
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
   },
   header: {
     minHeight: 64,
@@ -113,7 +114,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderBottomColor: colors.border,
     borderBottomWidth: 1,
+    backgroundColor: colors.background,
     paddingHorizontal: 16,
+  },
+  listContent: {
+    paddingBottom: 12,
   },
   createButton: {
     width: 42,

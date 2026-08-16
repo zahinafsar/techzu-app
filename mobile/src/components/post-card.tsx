@@ -84,8 +84,9 @@ export function PostCard({ post, onToggleLike, onComment }: PostCardProps) {
           <View style={styles.comments}>
             {post.comments.map((item) => (
               <View key={item.id} style={styles.comment}>
-                <Text style={styles.commentAuthor}>@{item.author.username}</Text>
-                <Text style={styles.commentText}>{item.content}</Text>
+                <Text style={styles.commentText}>
+                  <Text style={styles.commentAuthor}>@{item.author.username}</Text> {item.content}
+                </Text>
               </View>
             ))}
           </View>
@@ -126,11 +127,19 @@ export function PostCard({ post, onToggleLike, onComment }: PostCardProps) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    gap: 12,
-    padding: 16,
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
+    gap: 11,
+    marginHorizontal: 12,
+    marginTop: 10,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 18,
     backgroundColor: colors.background,
+    padding: 14,
+    shadowColor: '#0f1419',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 1,
   },
   body: {
     flex: 1,
@@ -141,72 +150,71 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   name: {
-    maxWidth: '45%',
+    maxWidth: '48%',
     color: colors.text,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '800',
   },
   metadata: {
     flex: 1,
     color: colors.muted,
-    fontSize: 14,
+    fontSize: 13,
   },
   content: {
     color: colors.text,
     fontSize: 16,
-    lineHeight: 22,
-    marginTop: 4,
+    lineHeight: 23,
+    marginTop: 5,
   },
   actions: {
-    maxWidth: 220,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 6,
+    gap: 24,
+    marginTop: 8,
   },
   comments: {
-    gap: 9,
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    paddingTop: 12,
+    gap: 8,
+    marginTop: 6,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   comment: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 5,
   },
   commentAuthor: {
     color: colors.text,
-    fontSize: 14,
     fontWeight: '700',
   },
   commentText: {
     color: colors.text,
-    fontSize: 14,
-    lineHeight: 19,
+    fontSize: 13,
+    lineHeight: 18,
   },
   commentComposer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginTop: 12,
+    marginTop: 10,
   },
   commentInput: {
-    minHeight: 42,
+    minHeight: 40,
     flex: 1,
-    borderColor: colors.border,
+    borderColor: '#dce5e9',
     borderWidth: 1,
-    borderRadius: 21,
+    borderRadius: 20,
+    backgroundColor: colors.surface,
     color: colors.text,
     fontSize: 14,
     paddingHorizontal: 15,
   },
   sendButton: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 20,
+    borderRadius: 19,
     backgroundColor: colors.primary,
   },
   sendButtonPressed: {

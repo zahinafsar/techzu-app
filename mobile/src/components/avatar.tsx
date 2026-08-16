@@ -19,11 +19,12 @@ const styles = StyleSheet.create({
   avatar: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.text,
+    borderColor: '#cce9fb',
+    borderWidth: 1,
+    backgroundColor: colors.primarySoft,
   },
   initial: {
-    color: colors.white,
+    color: colors.primaryPressed,
     fontWeight: '800',
   },
 });
-
