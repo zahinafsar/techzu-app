@@ -2,6 +2,7 @@ import { Bell, LogOut, Search } from 'lucide-react-native';
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -61,9 +62,12 @@ export function FeedScreen({
       <View style={styles.page}>
         <View style={styles.timeline}>
           <View style={styles.header}>
-            <View>
-              <Text style={styles.brand}>Techzu</Text>
-              <Text style={styles.heading}>Home</Text>
+            <View style={styles.brandGroup}>
+              <Image source={require('../../assets/logo.png')} style={styles.logo} />
+              <View>
+                <Text style={styles.brand}>Techzu</Text>
+                <Text style={styles.heading}>Home</Text>
+              </View>
             </View>
             <View style={styles.headerActions}>
               <Pressable accessibilityLabel="Notifications" style={styles.headerButton}>
@@ -173,6 +177,16 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
+  },
+  brandGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  logo: {
+    width: 40,
+    height: 40,
+    resizeMode: 'contain',
   },
   heading: {
     color: colors.text,

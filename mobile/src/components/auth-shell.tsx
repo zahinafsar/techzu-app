@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { MessageCircle } from 'lucide-react-native';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -31,9 +31,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.card}>
-            <View style={styles.mark}>
-              <MessageCircle color={colors.white} fill={colors.white} size={26} />
-            </View>
+            <Image source={require('../../assets/logo.png')} style={styles.logo} />
             <View style={styles.heading}>
               <Text style={styles.title}>{title}</Text>
               <Text style={styles.description}>{description}</Text>
@@ -65,13 +63,10 @@ const styles = StyleSheet.create({
     maxWidth: layout.authWidth,
     gap: 24,
   },
-  mark: {
-    width: 52,
-    height: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 26,
-    backgroundColor: colors.primary,
+  logo: {
+    width: 76,
+    height: 76,
+    resizeMode: 'contain',
   },
   heading: {
     gap: 8,
