@@ -1,0 +1,11 @@
+node_modules
+dist
+.expo
+.env
+.env.local
+*.tsbuildinfo
+*.log
+.DS_Store
+mobile/android
+mobile/ios
+
