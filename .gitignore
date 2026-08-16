@@ -8,4 +8,5 @@ dist
 .DS_Store
 mobile/android
 mobile/ios
+mobile/google-services.json
 server/src/generated
