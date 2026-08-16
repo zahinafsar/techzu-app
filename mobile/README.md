@@ -30,9 +30,9 @@ device normally needs the computer's LAN address.
 ```text
 src/
   api/             HTTP client, query client, cache helpers, and one hook per endpoint
-  components/      Reusable interface components
+  components/      Reusable interface components and create-post modal
   notifications/  Native permission and FCM token registration
-  screens/         Login, signup, feed, and create-post screens
+  screens/         Login, signup, and feed screens
   state/           Authentication and application providers
 ```
 

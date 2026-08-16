@@ -1,7 +1,8 @@
 import { Plus } from 'lucide-react-native';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Brand } from '../components/brand';
 import { PostCard } from '../components/post-card';
 import type { Post } from '../models';
 import { colors, layout } from '../theme';
@@ -38,7 +39,7 @@ export function FeedScreen({
       <View style={styles.page}>
         <View style={styles.content}>
           <View style={styles.header}>
-            <Image source={require('../../assets/logo.png')} style={styles.logo} />
+            <Brand />
             <Pressable
               accessibilityLabel="Create post"
               accessibilityRole="button"
@@ -111,11 +112,6 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
     borderBottomWidth: 1,
     paddingHorizontal: 16,
-  },
-  logo: {
-    width: 40,
-    height: 40,
-    resizeMode: 'contain',
   },
   createButton: {
     width: 42,

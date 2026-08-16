@@ -9,8 +9,8 @@ import { useGetPosts } from './src/api/use-get-posts';
 import { useLogin } from './src/api/use-login';
 import { useSignup } from './src/api/use-signup';
 import { useToggleLike } from './src/api/use-toggle-like';
+import { CreatePostModal } from './src/components/create-post-modal';
 import { useNotifications } from './src/notifications/use-notifications';
-import { CreatePostScreen } from './src/screens/create-post-screen';
 import { FeedScreen } from './src/screens/feed-screen';
 import { LoginScreen } from './src/screens/login-screen';
 import { SignupScreen } from './src/screens/signup-screen';
@@ -29,7 +29,7 @@ function getErrorMessage(error: unknown) {
 function AppContent() {
   const { session, isRestoring } = useAuth();
   const [authScreen, setAuthScreen] = useState<'login' | 'signup'>('login');
-  const [screen, setScreen] = useState<'feed' | 'create-post'>('feed');
+  const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
   const [postContent, setPostContent] = useState('');
   const login = useLogin();
   const signup = useSignup();
@@ -82,17 +82,38 @@ function AppContent() {
     );
   }
 
-  if (screen === 'create-post') {
-    return (
-      <CreatePostScreen
+  return (
+    <>
+      <FeedScreen
+        errorMessage={feedError}
+        hasMore={posts.hasNextPage}
+        isLoading={posts.isLoading}
+        isLoadingMore={posts.isFetchingNextPage}
+        isRefreshing={posts.isRefetching && !posts.isFetchingNextPage}
+        onComment={(postId, content) => createComment.mutate({ postId, content })}
+        onCreatePost={() => {
+          createPost.reset();
+          setIsCreatePostOpen(true);
+        }}
+        onLoadMore={() => {
+          if (posts.hasNextPage && !posts.isFetchingNextPage) {
+            void posts.fetchNextPage();
+          }
+        }}
+        onRefresh={() => void posts.refetch()}
+        onToggleLike={(postId) => toggleLike.mutate(postId)}
+        posts={feedPosts}
+      />
+      <CreatePostModal
         content={postContent}
         errorMessage={getErrorMessage(createPost.error)}
         isSubmitting={createPost.isPending}
-        onBack={() => {
-          createPost.reset();
-          setScreen('feed');
-        }}
         onChange={setPostContent}
+        onClose={() => {
+          createPost.reset();
+          setPostContent('');
+          setIsCreatePostOpen(false);
+        }}
         onSubmit={() => {
           const content = postContent.trim();
 
@@ -103,35 +124,13 @@ function AppContent() {
           createPost.mutate(content, {
             onSuccess: () => {
               setPostContent('');
-              setScreen('feed');
+              setIsCreatePostOpen(false);
             },
           });
         }}
+        visible={isCreatePostOpen}
       />
-    );
-  }
-
-  return (
-    <FeedScreen
-      errorMessage={feedError}
-      hasMore={posts.hasNextPage}
-      isLoading={posts.isLoading}
-      isLoadingMore={posts.isFetchingNextPage}
-      isRefreshing={posts.isRefetching && !posts.isFetchingNextPage}
-      onComment={(postId, content) => createComment.mutate({ postId, content })}
-      onCreatePost={() => {
-        createPost.reset();
-        setScreen('create-post');
-      }}
-      onLoadMore={() => {
-        if (posts.hasNextPage && !posts.isFetchingNextPage) {
-          void posts.fetchNextPage();
-        }
-      }}
-      onRefresh={() => void posts.refetch()}
-      onToggleLike={(postId) => toggleLike.mutate(postId)}
-      posts={feedPosts}
-    />
+    </>
   );
 }
 

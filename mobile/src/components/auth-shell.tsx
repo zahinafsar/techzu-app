@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,6 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, layout } from '../theme';
+import { Brand } from './brand';
 
 type AuthShellProps = {
   title: string;
@@ -31,7 +31,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.card}>
-            <Image source={require('../../assets/logo.png')} style={styles.logo} />
+            <Brand size="large" />
             <View style={styles.heading}>
               <Text style={styles.title}>{title}</Text>
               <Text style={styles.description}>{description}</Text>
@@ -62,11 +62,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.authWidth,
     gap: 24,
-  },
-  logo: {
-    width: 76,
-    height: 76,
-    resizeMode: 'contain',
   },
   heading: {
     gap: 8,
