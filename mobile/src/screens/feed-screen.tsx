@@ -3,12 +3,12 @@ import {
   ActivityIndicator,
   FlatList,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Composer } from '../components/composer';
 import { PostCard } from '../components/post-card';
@@ -57,7 +57,7 @@ export function FeedScreen({
   errorMessage,
 }: FeedScreenProps) {
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
       <View style={styles.page}>
         <View style={styles.timeline}>
           <View style={styles.header}>

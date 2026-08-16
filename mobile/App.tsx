@@ -122,7 +122,7 @@ function AppContent() {
 export default function App() {
   return (
     <AppProviders>
-      <StatusBar style="dark" />
+      <StatusBar backgroundColor={colors.background} style="dark" />
       <AppContent />
     </AppProviders>
   );
