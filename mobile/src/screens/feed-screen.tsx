@@ -1,0 +1,188 @@
+import { Bell, LogOut, Search } from 'lucide-react-native';
+import {
+  FlatList,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+
+import { Composer } from '../components/composer';
+import { PostCard } from '../components/post-card';
+import type { Post, UserSummary } from '../models';
+import { colors, layout } from '../theme';
+
+type FeedScreenProps = {
+  currentUser: UserSummary;
+  posts: Post[];
+  postContent: string;
+  usernameFilter: string;
+  onPostContentChange: (value: string) => void;
+  onUsernameFilterChange: (value: string) => void;
+  onCreatePost: () => void;
+  onToggleLike: (postId: string) => void;
+  onComment: (postId: string, content: string) => void;
+  onLogout: () => void;
+};
+
+export function FeedScreen({
+  currentUser,
+  posts,
+  postContent,
+  usernameFilter,
+  onPostContentChange,
+  onUsernameFilterChange,
+  onCreatePost,
+  onToggleLike,
+  onComment,
+  onLogout,
+}: FeedScreenProps) {
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.page}>
+        <View style={styles.timeline}>
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.brand}>Techzu</Text>
+              <Text style={styles.heading}>Home</Text>
+            </View>
+            <View style={styles.headerActions}>
+              <Pressable accessibilityLabel="Notifications" style={styles.headerButton}>
+                <Bell color={colors.text} size={21} />
+              </Pressable>
+              <Pressable accessibilityLabel="Sign out" onPress={onLogout} style={styles.headerButton}>
+                <LogOut color={colors.text} size={21} />
+              </Pressable>
+            </View>
+          </View>
+          <FlatList
+            ListEmptyComponent={
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyTitle}>No posts found</Text>
+                <Text style={styles.emptyText}>Try another username or publish the first post.</Text>
+              </View>
+            }
+            ListHeaderComponent={
+              <View>
+                <Composer
+                  name={currentUser.name}
+                  onChange={onPostContentChange}
+                  onSubmit={onCreatePost}
+                  value={postContent}
+                />
+                <View style={styles.filter}>
+                  <Search color={colors.muted} size={18} />
+                  <TextInput
+                    autoCapitalize="none"
+                    onChangeText={onUsernameFilterChange}
+                    placeholder="Filter feed by username"
+                    placeholderTextColor={colors.muted}
+                    selectionColor={colors.primary}
+                    style={styles.filterInput}
+                    value={usernameFilter}
+                  />
+                </View>
+              </View>
+            }
+            data={posts}
+            keyExtractor={(item) => item.id}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => (
+              <PostCard onComment={onComment} onToggleLike={onToggleLike} post={item} />
+            )}
+          />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  page: {
+    flex: 1,
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+  },
+  timeline: {
+    width: '100%',
+    maxWidth: layout.contentWidth,
+    flex: 1,
+    borderColor: colors.border,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    minHeight: 66,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomColor: colors.border,
+    borderBottomWidth: 1,
+    paddingHorizontal: 16,
+  },
+  brand: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+  },
+  heading: {
+    color: colors.text,
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  headerButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+  },
+  filter: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderBottomColor: colors.border,
+    borderBottomWidth: 1,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 16,
+  },
+  filterInput: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 15,
+    paddingVertical: 0,
+  },
+  emptyState: {
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 32,
+    paddingVertical: 64,
+  },
+  emptyTitle: {
+    color: colors.text,
+    fontSize: 21,
+    fontWeight: '800',
+  },
+  emptyText: {
+    maxWidth: 320,
+    color: colors.muted,
+    fontSize: 15,
+    lineHeight: 21,
+    textAlign: 'center',
+  },
+});
+
