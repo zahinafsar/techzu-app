@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRecyclingState } from '@legendapp/list/react-native';
 import { Heart, MessageCircle, Send } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -36,8 +36,8 @@ function formatTimestamp(value: string) {
 }
 
 export function PostCard({ post, onToggleLike, onComment }: PostCardProps) {
-  const [isCommenting, setIsCommenting] = useState(false);
-  const [comment, setComment] = useState('');
+  const [isCommenting, setIsCommenting] = useRecyclingState(false);
+  const [comment, setComment] = useRecyclingState('');
 
   const submitComment = () => {
     const content = comment.trim();

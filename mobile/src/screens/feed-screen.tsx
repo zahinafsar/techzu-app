@@ -1,5 +1,6 @@
+import { LegendList } from '@legendapp/list/react-native';
 import { Plus } from 'lucide-react-native';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Brand } from '../components/brand';
@@ -49,7 +50,7 @@ export function FeedScreen({
               <Plus color={colors.white} size={22} strokeWidth={2.5} />
             </Pressable>
           </View>
-          <FlatList
+          <LegendList
             ListEmptyComponent={
               <View style={styles.emptyState}>
                 {isLoading ? (
@@ -77,6 +78,7 @@ export function FeedScreen({
             onEndReached={hasMore ? onLoadMore : undefined}
             onEndReachedThreshold={0.35}
             onRefresh={onRefresh}
+            recycleItems
             refreshing={isRefreshing}
             renderItem={({ item }) => (
               <PostCard onComment={onComment} onToggleLike={onToggleLike} post={item} />
