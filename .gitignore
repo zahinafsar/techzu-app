@@ -8,4 +8,4 @@ dist
 .DS_Store
 mobile/android
 mobile/ios
-
+server/src/generated
