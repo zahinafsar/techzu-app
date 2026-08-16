@@ -4,6 +4,7 @@ import { prisma } from '../database.ts';
 import { ApiError } from '../errors/api-error.ts';
 import { postIdSchema } from '../schemas/posts.ts';
 import { postInclude, toPostResponse } from '../services/post-response.ts';
+import { notifyPostOwner } from '../services/notifications.ts';
 
 export async function toggleLike(request: Request, response: Response) {
   const userId = response.locals.userId as string;
@@ -17,7 +18,7 @@ export async function toggleLike(request: Request, response: Response) {
     throw new ApiError('Post was not found.', 404);
   }
 
-  const post = await prisma.$transaction(async (transaction) => {
+  const result = await prisma.$transaction(async (transaction) => {
     const existingLike = await transaction.like.findUnique({
       where: { userId_postId: { userId, postId } },
       select: { userId: true },
@@ -31,12 +32,19 @@ export async function toggleLike(request: Request, response: Response) {
       await transaction.like.create({ data: { userId, postId } });
     }
 
-    return transaction.post.findUniqueOrThrow({
+    const post = await transaction.post.findUniqueOrThrow({
       where: { id: postId },
       include: postInclude(userId),
     });
+
+    return { post, liked: !existingLike };
   });
 
-  response.json({ data: toPostResponse(post) });
-}
+  if (result.liked) {
+    await notifyPostOwner({ postId, actorId: userId, interaction: 'like' }).catch((error) => {
+      console.error('Failed to send like notification.', error);
+    });
+  }
 
+  response.json({ data: toPostResponse(result.post) });
+}

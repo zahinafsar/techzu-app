@@ -9,6 +9,7 @@ import { useGetPosts } from './src/api/use-get-posts';
 import { useLogin } from './src/api/use-login';
 import { useSignup } from './src/api/use-signup';
 import { useToggleLike } from './src/api/use-toggle-like';
+import { useNotifications } from './src/notifications/use-notifications';
 import { FeedScreen } from './src/screens/feed-screen';
 import { LoginScreen } from './src/screens/login-screen';
 import { SignupScreen } from './src/screens/signup-screen';
@@ -36,6 +37,7 @@ function AppContent() {
   const createPost = useCreatePost();
   const toggleLike = useToggleLike();
   const createComment = useCreateComment();
+  useNotifications(session?.user.id);
   const feedPosts = posts.data?.pages.flatMap((page) => page.items) ?? [];
   const feedError =
     getErrorMessage(posts.error) ??
