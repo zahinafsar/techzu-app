@@ -60,3 +60,26 @@ export function replacePostInFeeds(queryClient: QueryClient, post: Post) {
   );
 }
 
+export function togglePostLikeInFeeds(queryClient: QueryClient, postId: string) {
+  queryClient.setQueriesData<InfiniteData<PostsPage>>(
+    { queryKey: postKeys.all },
+    (data) =>
+      data
+        ? {
+            ...data,
+            pages: data.pages.map((page) => ({
+              ...page,
+              items: page.items.map((post) =>
+                post.id === postId
+                  ? {
+                      ...post,
+                      likedByMe: !post.likedByMe,
+                      likeCount: Math.max(0, post.likeCount + (post.likedByMe ? -1 : 1)),
+                    }
+                  : post,
+              ),
+            })),
+          }
+        : data,
+  );
+}
