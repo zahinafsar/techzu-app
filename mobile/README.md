@@ -30,9 +30,9 @@ device normally needs the computer's LAN address.
 ```text
 src/
   api/             HTTP client, query client, cache helpers, and one hook per endpoint
-  components/      Reusable X-inspired interface components
+  components/      Reusable interface components
   notifications/  Native permission and FCM token registration
-  screens/         Login, signup, and feed screens
+  screens/         Login, signup, feed, and create-post screens
   state/           Authentication and application providers
 ```
 
@@ -52,4 +52,3 @@ npx eas-cli build --platform android --profile preview
 ```
 
 The `preview` profile in `eas.json` uses the APK build type.
-

@@ -1,4 +1,4 @@
-import { useDeferredValue, useState } from 'react';
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { useLogin } from './src/api/use-login';
 import { useSignup } from './src/api/use-signup';
 import { useToggleLike } from './src/api/use-toggle-like';
 import { useNotifications } from './src/notifications/use-notifications';
+import { CreatePostScreen } from './src/screens/create-post-screen';
 import { FeedScreen } from './src/screens/feed-screen';
 import { LoginScreen } from './src/screens/login-screen';
 import { SignupScreen } from './src/screens/signup-screen';
@@ -26,14 +27,13 @@ function getErrorMessage(error: unknown) {
 }
 
 function AppContent() {
-  const { session, isRestoring, signOut } = useAuth();
+  const { session, isRestoring } = useAuth();
   const [authScreen, setAuthScreen] = useState<'login' | 'signup'>('login');
+  const [screen, setScreen] = useState<'feed' | 'create-post'>('feed');
   const [postContent, setPostContent] = useState('');
-  const [usernameFilter, setUsernameFilter] = useState('');
-  const deferredUsernameFilter = useDeferredValue(usernameFilter);
   const login = useLogin();
   const signup = useSignup();
-  const posts = useGetPosts(deferredUsernameFilter, Boolean(session));
+  const posts = useGetPosts('', Boolean(session));
   const createPost = useCreatePost();
   const toggleLike = useToggleLike();
   const createComment = useCreateComment();
@@ -41,7 +41,6 @@ function AppContent() {
   const feedPosts = posts.data?.pages.flatMap((page) => page.items) ?? [];
   const feedError =
     getErrorMessage(posts.error) ??
-    getErrorMessage(createPost.error) ??
     getErrorMessage(toggleLike.error) ??
     getErrorMessage(createComment.error);
 
@@ -83,38 +82,55 @@ function AppContent() {
     );
   }
 
+  if (screen === 'create-post') {
+    return (
+      <CreatePostScreen
+        content={postContent}
+        errorMessage={getErrorMessage(createPost.error)}
+        isSubmitting={createPost.isPending}
+        onBack={() => {
+          createPost.reset();
+          setScreen('feed');
+        }}
+        onChange={setPostContent}
+        onSubmit={() => {
+          const content = postContent.trim();
+
+          if (!content || content.length > 280) {
+            return;
+          }
+
+          createPost.mutate(content, {
+            onSuccess: () => {
+              setPostContent('');
+              setScreen('feed');
+            },
+          });
+        }}
+      />
+    );
+  }
+
   return (
     <FeedScreen
-      currentUser={session.user}
       errorMessage={feedError}
       hasMore={posts.hasNextPage}
-      isCreatingPost={createPost.isPending}
       isLoading={posts.isLoading}
       isLoadingMore={posts.isFetchingNextPage}
       isRefreshing={posts.isRefetching && !posts.isFetchingNextPage}
       onComment={(postId, content) => createComment.mutate({ postId, content })}
       onCreatePost={() => {
-        const content = postContent.trim();
-
-        if (!content || content.length > 280) {
-          return;
-        }
-
-        createPost.mutate(content, { onSuccess: () => setPostContent('') });
+        createPost.reset();
+        setScreen('create-post');
       }}
       onLoadMore={() => {
         if (posts.hasNextPage && !posts.isFetchingNextPage) {
           void posts.fetchNextPage();
         }
       }}
-      onLogout={() => void signOut()}
-      onPostContentChange={setPostContent}
       onRefresh={() => void posts.refetch()}
       onToggleLike={(postId) => toggleLike.mutate(postId)}
-      onUsernameFilterChange={setUsernameFilter}
-      postContent={postContent}
       posts={feedPosts}
-      usernameFilter={usernameFilter}
     />
   );
 }

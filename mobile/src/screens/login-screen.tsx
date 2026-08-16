@@ -36,10 +36,7 @@ export function LoginScreen({
   };
 
   return (
-    <AuthShell
-      description="See what people are sharing and join the conversation."
-      title="Sign in to Techzu"
-    >
+    <AuthShell description="Welcome back." title="Sign in">
       <View style={styles.form}>
         <TextField
           autoComplete="email"

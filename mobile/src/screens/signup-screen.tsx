@@ -36,7 +36,7 @@ export function SignupScreen({
   };
 
   return (
-    <AuthShell description="Create your profile and start posting in a few seconds." title="Join Techzu">
+    <AuthShell description="Create your account." title="Join Techzu">
       <View style={styles.form}>
         <TextField
           error={submitted && !name.trim() ? 'Name is required.' : undefined}

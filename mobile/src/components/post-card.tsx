@@ -97,7 +97,7 @@ export function PostCard({ post, onToggleLike, onComment }: PostCardProps) {
               maxLength={280}
               onChangeText={setComment}
               onSubmitEditing={submitComment}
-              placeholder="Post your reply"
+              placeholder="Add a comment"
               placeholderTextColor={colors.muted}
               selectionColor={colors.primary}
               style={styles.commentInput}
@@ -216,4 +216,3 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
 });
-
