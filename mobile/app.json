@@ -2,11 +2,19 @@
   "expo": {
     "name": "Techzu",
     "slug": "techzu",
+    "scheme": "techzu",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "userInterfaceStyle": "light",
-    "plugins": ["expo-secure-store", "expo-notifications"],
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications",
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
     "splash": {
       "image": "./assets/logo.png",
       "resizeMode": "contain",

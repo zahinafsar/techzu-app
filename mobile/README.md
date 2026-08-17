@@ -29,6 +29,7 @@ device normally needs the computer's LAN address.
 
 ```text
 src/
+  app/             Expo Router routes and native stack layout
   api/             HTTP client, query client, cache helpers, and one hook per endpoint
   components/      Reusable interface components and create-post modal
   notifications/  Native permission and FCM token registration

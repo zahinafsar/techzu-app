@@ -1,9 +1,8 @@
 import { LegendList } from '@legendapp/list/react-native';
 import { ArrowLeft, Send } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  BackHandler,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -40,15 +39,6 @@ export function CommentsScreen({
   const [content, setContent] = useState('');
   const inputRef = useRef<TextInput>(null);
   const trimmedContent = content.trim();
-
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      onBack();
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [onBack]);
 
   const focusCommentInput = () => inputRef.current?.focus();
 

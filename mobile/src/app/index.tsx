@@ -1,23 +1,19 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { ApiError } from './src/api/api-error';
-import { useCreateComment } from './src/api/use-create-comment';
-import { useCreatePost } from './src/api/use-create-post';
-import { useGetPosts } from './src/api/use-get-posts';
-import { useLogin } from './src/api/use-login';
-import { useSignup } from './src/api/use-signup';
-import { useToggleLike } from './src/api/use-toggle-like';
-import { CreatePostModal } from './src/components/create-post-modal';
-import { useNotifications } from './src/notifications/use-notifications';
-import { CommentsScreen } from './src/screens/comments-screen';
-import { FeedScreen } from './src/screens/feed-screen';
-import { LoginScreen } from './src/screens/login-screen';
-import { SignupScreen } from './src/screens/signup-screen';
-import { AppProviders } from './src/state/app-providers';
-import { useAuth } from './src/state/auth-context';
-import { colors } from './src/theme';
+import { ApiError } from '../api/api-error';
+import { useCreatePost } from '../api/use-create-post';
+import { useGetPosts } from '../api/use-get-posts';
+import { useLogin } from '../api/use-login';
+import { useSignup } from '../api/use-signup';
+import { useToggleLike } from '../api/use-toggle-like';
+import { CreatePostModal } from '../components/create-post-modal';
+import { FeedScreen } from '../screens/feed-screen';
+import { LoginScreen } from '../screens/login-screen';
+import { SignupScreen } from '../screens/signup-screen';
+import { useAuth } from '../state/auth-context';
+import { colors } from '../theme';
 
 function getErrorMessage(error: unknown) {
   if (error instanceof ApiError || error instanceof Error) {
@@ -27,23 +23,19 @@ function getErrorMessage(error: unknown) {
   return undefined;
 }
 
-function AppContent() {
+export default function HomeRoute() {
+  const router = useRouter();
   const { session, isRestoring } = useAuth();
   const [authScreen, setAuthScreen] = useState<'login' | 'signup'>('login');
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
-  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const [postContent, setPostContent] = useState('');
   const login = useLogin();
   const signup = useSignup();
   const posts = useGetPosts('', Boolean(session));
   const createPost = useCreatePost();
   const toggleLike = useToggleLike();
-  const createComment = useCreateComment();
-  useNotifications(session?.user.id);
   const feedPosts = posts.data?.pages.flatMap((page) => page.items) ?? [];
-  const selectedPost = feedPosts.find((post) => post.id === selectedPostId);
-  const feedError =
-    getErrorMessage(posts.error) ?? getErrorMessage(toggleLike.error);
+  const feedError = getErrorMessage(posts.error) ?? getErrorMessage(toggleLike.error);
 
   if (isRestoring) {
     return (
@@ -83,26 +75,6 @@ function AppContent() {
     );
   }
 
-  if (selectedPost) {
-    return (
-      <CommentsScreen
-        errorMessage={
-          getErrorMessage(createComment.error) ?? getErrorMessage(toggleLike.error)
-        }
-        isSubmitting={createComment.isPending}
-        onBack={() => {
-          createComment.reset();
-          setSelectedPostId(null);
-        }}
-        onSubmitComment={async (content) => {
-          await createComment.mutateAsync({ postId: selectedPost.id, content });
-        }}
-        onToggleLike={(postId) => toggleLike.mutate(postId)}
-        post={selectedPost}
-      />
-    );
-  }
-
   return (
     <>
       <FeedScreen
@@ -120,11 +92,9 @@ function AppContent() {
             void posts.fetchNextPage();
           }
         }}
-        onOpenComments={(postId) => {
-          createComment.reset();
-          toggleLike.reset();
-          setSelectedPostId(postId);
-        }}
+        onOpenComments={(postId) =>
+          router.push({ pathname: '/comments/[postId]', params: { postId } })
+        }
         onRefresh={() => void posts.refetch()}
         onToggleLike={(postId) => toggleLike.mutate(postId)}
         posts={feedPosts}
@@ -156,15 +126,6 @@ function AppContent() {
         visible={isCreatePostOpen}
       />
     </>
-  );
-}
-
-export default function App() {
-  return (
-    <AppProviders>
-      <StatusBar backgroundColor={colors.background} style="dark" />
-      <AppContent />
-    </AppProviders>
   );
 }
 
