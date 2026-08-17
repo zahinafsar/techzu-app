@@ -96,7 +96,7 @@ export default function HomeRoute() {
           router.push({ pathname: '/comments/[postId]', params: { postId } })
         }
         onRefresh={() => void posts.refetch()}
-        onToggleLike={(postId) => toggleLike.mutate(postId)}
+        onToggleLike={toggleLike.toggle}
         posts={feedPosts}
       />
       <CreatePostModal

@@ -14,7 +14,10 @@ export const postIdSchema = z.object({
   id: z.string().trim().min(1, 'Post ID is required.'),
 });
 
+export const setLikeSchema = z.object({
+  liked: z.boolean(),
+});
+
 export const createCommentSchema = z.object({
   content: z.string().trim().min(1, 'Comment content is required.').max(280),
 });
-

@@ -56,7 +56,8 @@ Detailed instructions are available in [mobile/README.md](mobile/README.md) and
 - The mobile app stores the session in Expo SecureStore.
 - TanStack Query loads the feed in cursor-paginated pages.
 - Creating a post prepends the returned post to matching feed caches.
-- Like and comment mutations replace the affected post in every cached feed page.
+- Reaction taps update cached feeds immediately and debounce the final state sent to the API.
+- Comment mutations replace the affected post in every cached feed page.
 - Authenticated `401` responses clear the stored session and query cache.
 - Firebase notification delivery remains inactive until its server credentials and mobile native
   configuration are supplied.
@@ -73,4 +74,3 @@ npx eas-cli build --platform android --profile preview
 The `preview` profile produces an installable APK. Publishing the repository, building with an EAS
 account, and uploading the APK to Google Drive require the owner's GitHub, Expo, and Google
 credentials.
-

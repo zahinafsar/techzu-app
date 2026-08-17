@@ -110,9 +110,15 @@ Creates a text-only post with a maximum of 280 characters.
 }
 ```
 
-### `POST /api/posts/:id/like`
+### `PUT /api/posts/:id/like`
 
-Toggles the authenticated user's like and returns the updated post.
+Sets the authenticated user's like state and returns the updated post.
+
+```json
+{
+  "liked": true
+}
+```
 
 ### `POST /api/posts/:id/comment`
 
@@ -138,4 +144,3 @@ Registers or refreshes the current device token.
 ### `GET /api/health`
 
 Returns the API process status without authentication.
-

@@ -61,6 +61,8 @@ export function replacePostInFeeds(queryClient: QueryClient, post: Post) {
 }
 
 export function togglePostLikeInFeeds(queryClient: QueryClient, postId: string) {
+  let updatedPost: Post | undefined;
+
   queryClient.setQueriesData<InfiniteData<PostsPage>>(
     { queryKey: postKeys.all },
     (data) =>
@@ -69,17 +71,23 @@ export function togglePostLikeInFeeds(queryClient: QueryClient, postId: string) 
             ...data,
             pages: data.pages.map((page) => ({
               ...page,
-              items: page.items.map((post) =>
-                post.id === postId
-                  ? {
-                      ...post,
-                      likedByMe: !post.likedByMe,
-                      likeCount: Math.max(0, post.likeCount + (post.likedByMe ? -1 : 1)),
-                    }
-                  : post,
-              ),
+              items: page.items.map((post) => {
+                if (post.id !== postId) {
+                  return post;
+                }
+
+                updatedPost = {
+                  ...post,
+                  likedByMe: !post.likedByMe,
+                  likeCount: Math.max(0, post.likeCount + (post.likedByMe ? -1 : 1)),
+                };
+
+                return updatedPost;
+              }),
             })),
           }
         : data,
   );
+
+  return updatedPost;
 }

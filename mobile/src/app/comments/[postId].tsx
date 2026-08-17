@@ -61,7 +61,7 @@ export default function CommentsRoute() {
       onSubmitComment={async (content) => {
         await createComment.mutateAsync({ postId: post.id, content });
       }}
-      onToggleLike={(targetPostId) => toggleLike.mutate(targetPostId)}
+      onToggleLike={toggleLike.toggle}
       post={post}
     />
   );
