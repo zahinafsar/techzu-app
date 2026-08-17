@@ -10,7 +10,8 @@
     "plugins": [
       "expo-secure-store",
       "expo-notifications",
-      "expo-router"
+      "expo-router",
+      "./plugins/with-android-cleartext"
     ],
     "experiments": {
       "typedRoutes": true
