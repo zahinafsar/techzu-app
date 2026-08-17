@@ -12,7 +12,7 @@ type FeedScreenProps = {
   posts: Post[];
   onCreatePost: () => void;
   onToggleLike: (postId: string) => void;
-  onComment: (postId: string, content: string) => void;
+  onOpenComments: (postId: string) => void;
   onRefresh: () => void;
   onLoadMore: () => void;
   isLoading?: boolean;
@@ -26,7 +26,7 @@ export function FeedScreen({
   posts,
   onCreatePost,
   onToggleLike,
-  onComment,
+  onOpenComments,
   onRefresh,
   onLoadMore,
   isLoading = false,
@@ -82,7 +82,11 @@ export function FeedScreen({
             recycleItems
             refreshing={isRefreshing}
             renderItem={({ item }) => (
-              <PostCard onComment={onComment} onToggleLike={onToggleLike} post={item} />
+              <PostCard
+                onCommentPress={onOpenComments}
+                onToggleLike={onToggleLike}
+                post={item}
+              />
             )}
           />
         </View>

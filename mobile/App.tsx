@@ -11,6 +11,7 @@ import { useSignup } from './src/api/use-signup';
 import { useToggleLike } from './src/api/use-toggle-like';
 import { CreatePostModal } from './src/components/create-post-modal';
 import { useNotifications } from './src/notifications/use-notifications';
+import { CommentsScreen } from './src/screens/comments-screen';
 import { FeedScreen } from './src/screens/feed-screen';
 import { LoginScreen } from './src/screens/login-screen';
 import { SignupScreen } from './src/screens/signup-screen';
@@ -30,6 +31,7 @@ function AppContent() {
   const { session, isRestoring } = useAuth();
   const [authScreen, setAuthScreen] = useState<'login' | 'signup'>('login');
   const [isCreatePostOpen, setIsCreatePostOpen] = useState(false);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const [postContent, setPostContent] = useState('');
   const login = useLogin();
   const signup = useSignup();
@@ -39,10 +41,9 @@ function AppContent() {
   const createComment = useCreateComment();
   useNotifications(session?.user.id);
   const feedPosts = posts.data?.pages.flatMap((page) => page.items) ?? [];
+  const selectedPost = feedPosts.find((post) => post.id === selectedPostId);
   const feedError =
-    getErrorMessage(posts.error) ??
-    getErrorMessage(toggleLike.error) ??
-    getErrorMessage(createComment.error);
+    getErrorMessage(posts.error) ?? getErrorMessage(toggleLike.error);
 
   if (isRestoring) {
     return (
@@ -82,6 +83,26 @@ function AppContent() {
     );
   }
 
+  if (selectedPost) {
+    return (
+      <CommentsScreen
+        errorMessage={
+          getErrorMessage(createComment.error) ?? getErrorMessage(toggleLike.error)
+        }
+        isSubmitting={createComment.isPending}
+        onBack={() => {
+          createComment.reset();
+          setSelectedPostId(null);
+        }}
+        onSubmitComment={async (content) => {
+          await createComment.mutateAsync({ postId: selectedPost.id, content });
+        }}
+        onToggleLike={(postId) => toggleLike.mutate(postId)}
+        post={selectedPost}
+      />
+    );
+  }
+
   return (
     <>
       <FeedScreen
@@ -90,7 +111,6 @@ function AppContent() {
         isLoading={posts.isLoading}
         isLoadingMore={posts.isFetchingNextPage}
         isRefreshing={posts.isRefetching && !posts.isFetchingNextPage}
-        onComment={(postId, content) => createComment.mutate({ postId, content })}
         onCreatePost={() => {
           createPost.reset();
           setIsCreatePostOpen(true);
@@ -99,6 +119,11 @@ function AppContent() {
           if (posts.hasNextPage && !posts.isFetchingNextPage) {
             void posts.fetchNextPage();
           }
+        }}
+        onOpenComments={(postId) => {
+          createComment.reset();
+          toggleLike.reset();
+          setSelectedPostId(postId);
         }}
         onRefresh={() => void posts.refetch()}
         onToggleLike={(postId) => toggleLike.mutate(postId)}

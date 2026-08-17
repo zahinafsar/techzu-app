@@ -32,7 +32,7 @@ src/
   api/             HTTP client, query client, cache helpers, and one hook per endpoint
   components/      Reusable interface components and create-post modal
   notifications/  Native permission and FCM token registration
-  screens/         Login, signup, and feed screens
+  screens/         Login, signup, feed, and comments screens
   state/           Authentication and application providers
 ```
 
