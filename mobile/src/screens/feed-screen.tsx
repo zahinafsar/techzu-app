@@ -1,5 +1,9 @@
-import { LegendList } from '@legendapp/list/react-native';
+import {
+  LegendList,
+  type OnViewableItemsChangedInfo,
+} from '@legendapp/list/react-native';
 import { Plus } from 'lucide-react-native';
+import { useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -35,6 +39,39 @@ export function FeedScreen({
   hasMore = false,
   errorMessage,
 }: FeedScreenProps) {
+  const paginationRef = useRef({ hasMore, isLoadingMore, onLoadMore, postCount: posts.length });
+  const requestedPostCountRef = useRef<number | null>(null);
+
+  paginationRef.current = { hasMore, isLoadingMore, onLoadMore, postCount: posts.length };
+
+  useEffect(() => {
+    if (!isLoadingMore && requestedPostCountRef.current === posts.length) {
+      requestedPostCountRef.current = null;
+    }
+  }, [isLoadingMore, posts.length]);
+
+  const handleViewableItemsChanged = useCallback(
+    ({ viewableItems }: OnViewableItemsChangedInfo<Post>) => {
+      const pagination = paginationRef.current;
+      const isLastPostVisible = viewableItems.some(
+        (item) => item.index === pagination.postCount - 1,
+      );
+
+      if (
+        !isLastPostVisible ||
+        !pagination.hasMore ||
+        pagination.isLoadingMore ||
+        requestedPostCountRef.current === pagination.postCount
+      ) {
+        return;
+      }
+
+      requestedPostCountRef.current = pagination.postCount;
+      pagination.onLoadMore();
+    },
+    [],
+  );
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.safeArea}>
       <View style={styles.page}>
@@ -76,9 +113,8 @@ export function FeedScreen({
             data={posts}
             keyExtractor={(item) => item.id}
             keyboardShouldPersistTaps="handled"
-            onEndReached={hasMore ? onLoadMore : undefined}
-            onEndReachedThreshold={0.35}
             onRefresh={onRefresh}
+            onViewableItemsChanged={handleViewableItemsChanged}
             recycleItems
             refreshing={isRefreshing}
             renderItem={({ item }) => (
