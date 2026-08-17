@@ -1,6 +1,7 @@
 # Techzu Server
 
 Express REST API using Prisma 7 and PostgreSQL.
+Every HTTP request is logged to the server console with Morgan's `dev` format.
 
 ## Setup
 
